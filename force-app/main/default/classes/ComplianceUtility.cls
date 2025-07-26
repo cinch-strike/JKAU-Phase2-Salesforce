@@ -53,8 +53,13 @@ public with sharing class ComplianceUtility {
         }
         
         if (requiredSkillIds.isEmpty()) {
-            result.complianceMessage = 'No required skills specified';
-            return result;
+            // Check if we have preferred skills to evaluate
+            if (preferredSkillIds.isEmpty()) {
+                result.complianceMessage = 'No required or preferred skills specified';
+                return result;
+            }
+            // Handle preferred-only scenario
+            return checkPreferredOnlyCompliance(serviceResourceId, preferredSkillIds, resourceSkills, skillIdToName, result);
         }
         
         // Collect skill IDs from resourceSkills to cover expired skills
@@ -219,6 +224,52 @@ public with sharing class ComplianceUtility {
             result.complianceMessage = 'Missing ' + (requiresCertificate && missingSkills.contains('Worker Compensation Certificate for ' + workOrderState) ? 'certificate and/or preferred skill: ' : 'preferred skill: ') + String.join(missingSkills, ', ');
             result.complianceStatus = 'Red';
             System.debug('Missing Skills: ' + result.complianceMessage);
+        }
+        
+        return result;
+    }
+    
+    /**
+     * @description Handle compliance checking for preferred-only skills scenarios
+     * @param serviceResourceId The ID of the service resource to check
+     * @param preferredSkillIds Set of preferred skill IDs to check
+     * @param resourceSkills List of ServiceResourceSkill records for the resource
+     * @param skillIdToName Map of skill IDs to skill names for messaging
+     * @param result The ComplianceResult object to populate
+     * @return ComplianceResult with appropriate message and status
+     */
+    private static ComplianceResult checkPreferredOnlyCompliance(
+        Id serviceResourceId, 
+        Set<Id> preferredSkillIds, 
+        List<ServiceResourceSkill> resourceSkills,
+        Map<Id, String> skillIdToName,
+        ComplianceResult result
+    ) {
+        // Count active preferred skills that the resource has
+        Integer activePreferredCount = 0;
+        Set<Id> resourceActivePreferredSkills = new Set<Id>();
+        
+        for (ServiceResourceSkill srs : resourceSkills) {
+            if (srs.ServiceResourceId == serviceResourceId && 
+                preferredSkillIds.contains(srs.SkillId) &&
+                (srs.EffectiveEndDate == null || srs.EffectiveEndDate > System.now())) {
+                activePreferredCount++;
+                resourceActivePreferredSkills.add(srs.SkillId);
+            }
+        }
+        
+        System.debug('Preferred-only mode - Resource: ' + serviceResourceId + 
+                    ', Active preferred skills: ' + activePreferredCount + 
+                    ' of ' + preferredSkillIds.size());
+        
+        if (activePreferredCount > 0) {
+            result.complianceMessage = 'Resource has at least 1 of the preferred skills';
+            result.complianceStatus = 'Green';
+            System.debug('Preferred Skills Met: ' + result.complianceMessage);
+        } else {
+            result.complianceMessage = 'Resource has none of the preferred skills';
+            result.complianceStatus = 'Red';
+            System.debug('No Preferred Skills: ' + result.complianceMessage);
         }
         
         return result;

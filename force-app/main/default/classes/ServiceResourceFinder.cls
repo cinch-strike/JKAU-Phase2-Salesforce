@@ -71,10 +71,11 @@ public without sharing class ServiceResourceFinder {
                 }
             }
             
-            if (requiredSkillIds.isEmpty()) {
-                outputs.add(output);
-                continue;
-            }
+            // COMMENTED OUT: Early exit for preferred-only skills testing
+            // if (requiredSkillIds.isEmpty()) {
+            //     outputs.add(output);
+            //     continue;
+            // }
             
             // Query Skill records for names
             List<Skill> skills = [
@@ -166,6 +167,12 @@ public without sharing class ServiceResourceFinder {
                     continue;
                 }
                 
+                // For preferred-only scenarios, skip resources that don't have any preferred skills
+                if (requiredSkillIds.isEmpty() && (complianceMessage.contains('none of the preferred skills') || !complianceMessage.contains('at least 1 of the preferred skills'))) {
+                    System.debug('Skipping resource ' + resourceId + ' - no preferred skills match in preferred-only scenario: ' + complianceMessage);
+                    continue;
+                }
+                
                 ServiceResource sr = new ServiceResource(
                     Id = stm.ServiceResourceId,
                     Name = stm.ServiceResource.Name,
@@ -182,6 +189,9 @@ public without sharing class ServiceResourceFinder {
                     topTier.add(sr);
                 } else if (complianceMessage.startsWith('Missing certificate') || complianceMessage.startsWith('Missing preferred skill')) {
                     secondTier.add(sr);
+                } else if (complianceMessage.contains('preferred skills')) {
+                    // Handle preferred-only compliance messages
+                    topTier.add(sr);
                 }
             }
             
