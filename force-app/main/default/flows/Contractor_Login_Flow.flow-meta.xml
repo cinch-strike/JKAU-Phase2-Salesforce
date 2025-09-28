@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Flow xmlns="http://soap.sforce.com/2006/04/metadata">
+    <apiVersion>63.0</apiVersion>
+    <areMetricsLoggedToDataCloud>false</areMetricsLoggedToDataCloud>
+    <customProperties>
+        <name>ScreenProgressIndicator</name>
+        <value>
+            <stringValue>{&quot;location&quot;:&quot;top&quot;,&quot;type&quot;:&quot;simple&quot;}</stringValue>
+        </value>
+    </customProperties>
+    <environments>Default</environments>
+    <interviewLabel>Contractor Login Flow {!$Flow.CurrentDateTime}</interviewLabel>
+    <label>Contractor Login Flow</label>
+    <processMetadataValues>
+        <name>BuilderType</name>
+        <value>
+            <stringValue>LightningFlowBuilder</stringValue>
+        </value>
+    </processMetadataValues>
+    <processMetadataValues>
+        <name>CanvasMode</name>
+        <value>
+            <stringValue>AUTO_LAYOUT_CANVAS</stringValue>
+        </value>
+    </processMetadataValues>
+    <processMetadataValues>
+        <name>OriginBuilderType</name>
+        <value>
+            <stringValue>LightningFlowBuilder</stringValue>
+        </value>
+    </processMetadataValues>
+    <processType>Flow</processType>
+    <screens>
+        <name>Consent_to_Use_the_Jani_King_Contractor_App</name>
+        <label>Consent to Use the Jani-King Contractor App</label>
+        <locationX>176</locationX>
+        <locationY>134</locationY>
+        <allowBack>true</allowBack>
+        <allowFinish>true</allowFinish>
+        <allowPause>true</allowPause>
+        <fields>
+            <name>ConsentMessage</name>
+            <fieldText>&lt;p&gt;&lt;strong&gt;JANI-KING SOFTWARE AND PRIVACY AGREEMENT&lt;/strong&gt;&lt;/p&gt;&lt;p&gt;&lt;br&gt;&lt;/p&gt;&lt;p&gt;Welcome to Jani-King’s software! By checking the box and clicking &quot;Submit,&quot; you agree to the terms below.&lt;/p&gt;&lt;p&gt;&lt;br&gt;&lt;/p&gt;&lt;p&gt;&lt;strong&gt;1. USING THE SOFTWARE&lt;/strong&gt;&lt;/p&gt;&lt;p&gt;- Jani-King grants you permission to use our software for your Jani-King franchise business only.&lt;/p&gt;&lt;p&gt;- You may not copy, modify, share, or use the software for other purposes.&lt;/p&gt;&lt;p&gt;&lt;br&gt;&lt;/p&gt;&lt;p&gt;&lt;strong&gt;2. YOUR DATA AND PRIVACY&lt;/strong&gt;&lt;/p&gt;&lt;p&gt;- The software collects personal information like your name, contact details, and business data to provide services and manage your franchise.&lt;/p&gt;&lt;p&gt;- You consent to Jani-King and our trusted software providers (who may be in Australia or overseas, like the USA) collecting, using, and storing this data to:&lt;/p&gt;&lt;p&gt;&amp;nbsp;- Run and improve the software.&lt;/p&gt;&lt;p&gt;&amp;nbsp;- Support your franchise agreement.&lt;/p&gt;&lt;p&gt;&amp;nbsp;- Follow laws, like the Privacy Act 1988 (Cth).&lt;/p&gt;&lt;p&gt;- We use secure methods to protect your data and only keep it as long as needed or required by law.&lt;/p&gt;&lt;p&gt;- You can ask to see, update, or delete your data by contacting us at [Insert Contact Email/Phone].&lt;/p&gt;&lt;p&gt;&lt;br&gt;&lt;/p&gt;&lt;p&gt;&lt;strong&gt;3. COOKIES&lt;/strong&gt;&lt;/p&gt;&lt;p&gt;- The software uses cookies to improve your experience (e.g., remembering preferences). You can turn them off in your browser, but some features may not work.&lt;/p&gt;&lt;p&gt;&lt;br&gt;&lt;/p&gt;&lt;p&gt;&lt;strong&gt;4. DATA SHARING AND SECURITY&lt;/strong&gt;&lt;/p&gt;&lt;p&gt;- We may share your data with software providers to support the software, but they must keep it confidential and secure.&lt;/p&gt;&lt;p&gt;- If there’s a data breach, we’ll notify you and authorities as required by law (within 72 hours where applicable) and take steps to fix it.&lt;/p&gt;&lt;p&gt;&lt;br&gt;&lt;/p&gt;&lt;p&gt;&lt;strong&gt;5. FOLLOWING THE LAW&lt;/strong&gt;&lt;/p&gt;&lt;p&gt;- You agree to use the software legally and follow privacy laws.&lt;/p&gt;&lt;p&gt;- We’ll handle your data according to Australian privacy laws and other relevant rules.&lt;/p&gt;&lt;p&gt;&lt;br&gt;&lt;/p&gt;&lt;p&gt;&lt;strong&gt;6. ENDING USE&lt;/strong&gt;&lt;/p&gt;&lt;p&gt;- If you stop using the software, we may delete your data unless we need to keep it for legal reasons.&lt;/p&gt;&lt;p&gt;- We can end your access if you misuse the software.&lt;/p&gt;&lt;p&gt;&lt;br&gt;&lt;/p&gt;&lt;p&gt;&lt;strong&gt;7. OUR RESPONSIBILITY&lt;/strong&gt;&lt;/p&gt;&lt;p&gt;- We’re not liable for issues caused by your use of the software, except as required by law.&lt;/p&gt;&lt;p&gt;- Any disputes will be handled under [Insert Jurisdiction, e.g., New South Wales, Australia] laws.&lt;/p&gt;&lt;p&gt;&lt;br&gt;&lt;/p&gt;&lt;p&gt;By clicking &quot;&lt;strong&gt;Agree with Terms and Conditions&lt;/strong&gt;,&quot; you confirm you understand and agree to these terms.&lt;/p&gt;</fieldText>
+            <fieldType>DisplayText</fieldType>
+            <styleProperties>
+                <verticalAlignment>
+                    <stringValue>top</stringValue>
+                </verticalAlignment>
+                <width>
+                    <stringValue>12</stringValue>
+                </width>
+            </styleProperties>
+        </fields>
+        <nextOrFinishButtonLabel>Agree with Terms and Conditions</nextOrFinishButtonLabel>
+        <showFooter>true</showFooter>
+        <showHeader>false</showHeader>
+    </screens>
+    <start>
+        <locationX>50</locationX>
+        <locationY>0</locationY>
+        <connector>
+            <targetReference>Consent_to_Use_the_Jani_King_Contractor_App</targetReference>
+        </connector>
+    </start>
+    <status>Active</status>
+</Flow>

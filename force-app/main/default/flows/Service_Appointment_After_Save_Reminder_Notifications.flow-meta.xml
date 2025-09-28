@@ -1,0 +1,197 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Flow xmlns="http://soap.sforce.com/2006/04/metadata">
+    <actionCalls>
+        <name>Post_Chatter_Message</name>
+        <label>Post Chatter Message</label>
+        <locationX>50</locationX>
+        <locationY>492</locationY>
+        <actionName>chatterPost</actionName>
+        <actionType>chatterPost</actionType>
+        <flowTransactionModel>CurrentTransaction</flowTransactionModel>
+        <inputParameters>
+            <name>text</name>
+            <value>
+                <elementReference>var_MsgtoPost</elementReference>
+            </value>
+        </inputParameters>
+        <inputParameters>
+            <name>subjectNameOrId</name>
+            <value>
+                <elementReference>$Record.FSSK__FSK_Work_Order__r.Id</elementReference>
+            </value>
+        </inputParameters>
+        <inputParameters>
+            <name>communityId</name>
+            <value>
+                <elementReference>const_NetworkId</elementReference>
+            </value>
+        </inputParameters>
+        <nameSegment>chatterPost</nameSegment>
+        <offset>0</offset>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </actionCalls>
+    <apiVersion>63.0</apiVersion>
+    <areMetricsLoggedToDataCloud>false</areMetricsLoggedToDataCloud>
+    <assignments>
+        <name>Assign_Finish_Msg</name>
+        <label>Assign Finish Msg</label>
+        <locationX>578</locationX>
+        <locationY>384</locationY>
+        <assignmentItems>
+            <assignToReference>var_MsgtoPost</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <elementReference>fx_FinishJobMessage</elementReference>
+            </value>
+        </assignmentItems>
+        <connector>
+            <isGoTo>true</isGoTo>
+            <targetReference>Post_Chatter_Message</targetReference>
+        </connector>
+    </assignments>
+    <assignments>
+        <name>Assign_Start_Msg</name>
+        <label>Assign Start Msg</label>
+        <locationX>50</locationX>
+        <locationY>384</locationY>
+        <assignmentItems>
+            <assignToReference>var_MsgtoPost</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <elementReference>fx_StartJobMessage</elementReference>
+            </value>
+        </assignmentItems>
+        <connector>
+            <targetReference>Post_Chatter_Message</targetReference>
+        </connector>
+    </assignments>
+    <constants>
+        <name>const_NetworkId</name>
+        <dataType>String</dataType>
+        <value>
+            <stringValue>0DBMo00000014cfOAA</stringValue>
+        </value>
+    </constants>
+    <decisions>
+        <name>Check_Work_Order_Status</name>
+        <label>Check Work Order Status</label>
+        <locationX>182</locationX>
+        <locationY>276</locationY>
+        <defaultConnectorLabel>Other</defaultConnectorLabel>
+        <rules>
+            <name>Not_Started</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>$Record.FSSK__FSK_Work_Order__r.Status</leftValueReference>
+                <operator>NotEqualTo</operator>
+                <rightValue>
+                    <stringValue>In Progress</stringValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Assign_Start_Msg</targetReference>
+            </connector>
+            <label>Not Started</label>
+        </rules>
+    </decisions>
+    <decisions>
+        <name>Check_Work_Order_Status_After_Finish</name>
+        <label>Check Work Order Status</label>
+        <locationX>710</locationX>
+        <locationY>276</locationY>
+        <defaultConnectorLabel>Default Outcome</defaultConnectorLabel>
+        <rules>
+            <name>Not_Finished</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>$Record.FSSK__FSK_Work_Order__r.Status</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <stringValue>In Progress</stringValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Assign_Finish_Msg</targetReference>
+            </connector>
+            <label>Not Finished</label>
+        </rules>
+    </decisions>
+    <description>Flow to created chatter feeds to notify the technicians to Start and Close the job</description>
+    <environments>Default</environments>
+    <formulas>
+        <name>fx_FinishJobMessage</name>
+        <dataType>String</dataType>
+        <expression>&apos;You Work Order: &apos; + {!$Record.FSSK__FSK_Work_Order__r.WorkOrderNumber} +  &apos; was scheduled to finish 30 minutes ago. Please CLOSE JOB if completed&apos;</expression>
+    </formulas>
+    <formulas>
+        <name>fx_StartJobMessage</name>
+        <dataType>String</dataType>
+        <expression>&apos;You Work Order: &apos; + {!$Record.FSSK__FSK_Work_Order__r.WorkOrderNumber} +  &apos; is scheduled to begin in 15 minutes. Please remember to START JOB&apos;</expression>
+    </formulas>
+    <interviewLabel>Service Appointment - After Save {!$Flow.CurrentDateTime}</interviewLabel>
+    <label>Service Appointment - After Save Reminder Notifications</label>
+    <processMetadataValues>
+        <name>BuilderType</name>
+        <value>
+            <stringValue>LightningFlowBuilder</stringValue>
+        </value>
+    </processMetadataValues>
+    <processMetadataValues>
+        <name>CanvasMode</name>
+        <value>
+            <stringValue>AUTO_LAYOUT_CANVAS</stringValue>
+        </value>
+    </processMetadataValues>
+    <processMetadataValues>
+        <name>OriginBuilderType</name>
+        <value>
+            <stringValue>LightningFlowBuilder</stringValue>
+        </value>
+    </processMetadataValues>
+    <processType>AutoLaunchedFlow</processType>
+    <start>
+        <locationX>122</locationX>
+        <locationY>0</locationY>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>Status</field>
+            <operator>EqualTo</operator>
+            <value>
+                <stringValue>Dispatched</stringValue>
+            </value>
+        </filters>
+        <object>ServiceAppointment</object>
+        <recordTriggerType>CreateAndUpdate</recordTriggerType>
+        <scheduledPaths>
+            <name>X15_Min_Before_Start</name>
+            <connector>
+                <targetReference>Check_Work_Order_Status</targetReference>
+            </connector>
+            <label>15 Min Before Start</label>
+            <offsetNumber>-15</offsetNumber>
+            <offsetUnit>Minutes</offsetUnit>
+            <recordField>SchedStartTime</recordField>
+            <timeSource>RecordField</timeSource>
+        </scheduledPaths>
+        <scheduledPaths>
+            <name>X30_Mins_After_Finish</name>
+            <connector>
+                <targetReference>Check_Work_Order_Status_After_Finish</targetReference>
+            </connector>
+            <label>30 Mins After Finish</label>
+            <offsetNumber>30</offsetNumber>
+            <offsetUnit>Minutes</offsetUnit>
+            <recordField>SchedEndTime</recordField>
+            <timeSource>RecordField</timeSource>
+        </scheduledPaths>
+        <triggerType>RecordAfterSave</triggerType>
+    </start>
+    <status>Active</status>
+    <variables>
+        <name>var_MsgtoPost</name>
+        <dataType>String</dataType>
+        <isCollection>false</isCollection>
+        <isInput>false</isInput>
+        <isOutput>false</isOutput>
+    </variables>
+</Flow>

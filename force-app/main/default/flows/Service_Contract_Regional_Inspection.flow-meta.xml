@@ -1,0 +1,165 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Flow xmlns="http://soap.sforce.com/2006/04/metadata">
+    <apiVersion>64.0</apiVersion>
+    <areMetricsLoggedToDataCloud>false</areMetricsLoggedToDataCloud>
+    <assignments>
+        <name>Next_Task_Onsite_Inspection</name>
+        <label>Next Task = Onsite Inspection</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignmentItems>
+            <assignToReference>$Record.Next_Retention_Plan_Task__c</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <stringValue>Onsite Inspection</stringValue>
+            </value>
+        </assignmentItems>
+        <connector>
+            <targetReference>Update_Service_Contract</targetReference>
+        </connector>
+    </assignments>
+    <assignments>
+        <name>Next_Task_Virtual_Inspection</name>
+        <label>Next Task = Virtual Inspection</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignmentItems>
+            <assignToReference>$Record.Next_Retention_Plan_Task__c</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <stringValue>Virtual Inspection</stringValue>
+            </value>
+        </assignmentItems>
+        <connector>
+            <targetReference>Update_Service_Contract</targetReference>
+        </connector>
+    </assignments>
+    <decisions>
+        <name>Online_Inspection_or_No_Record</name>
+        <label>Online Inspection or No Record</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <defaultConnector>
+            <targetReference>Next_Task_Onsite_Inspection</targetReference>
+        </defaultConnector>
+        <defaultConnectorLabel>NO</defaultConnectorLabel>
+        <rules>
+            <name>YES_onlinenorec</name>
+            <conditionLogic>or</conditionLogic>
+            <conditions>
+                <leftValueReference>Get_Work_Order_latest_inspection</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue>
+                    <booleanValue>true</booleanValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>Get_Work_Order_latest_inspection.Retention_Plan_Action__c</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <stringValue>Onsite Inspection</stringValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Next_Task_Virtual_Inspection</targetReference>
+            </connector>
+            <label>YES</label>
+        </rules>
+    </decisions>
+    <environments>Default</environments>
+    <interviewLabel>Service Contract - Regional Inspection {!$Flow.CurrentDateTime}</interviewLabel>
+    <label>Service Contract - Regional Inspection</label>
+    <processMetadataValues>
+        <name>BuilderType</name>
+        <value>
+            <stringValue>LightningFlowBuilder</stringValue>
+        </value>
+    </processMetadataValues>
+    <processMetadataValues>
+        <name>CanvasMode</name>
+        <value>
+            <stringValue>AUTO_LAYOUT_CANVAS</stringValue>
+        </value>
+    </processMetadataValues>
+    <processMetadataValues>
+        <name>OriginBuilderType</name>
+        <value>
+            <stringValue>LightningFlowBuilder</stringValue>
+        </value>
+    </processMetadataValues>
+    <processType>AutoLaunchedFlow</processType>
+    <recordLookups>
+        <name>Get_Work_Order_latest_inspection</name>
+        <label>Get Work Order - latest inspection</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
+        <connector>
+            <targetReference>Online_Inspection_or_No_Record</targetReference>
+        </connector>
+        <filterLogic>1 AND (2 OR 3)</filterLogic>
+        <filters>
+            <field>ServiceContractId</field>
+            <operator>EqualTo</operator>
+            <value>
+                <elementReference>$Record.Id</elementReference>
+            </value>
+        </filters>
+        <filters>
+            <field>Retention_Plan_Action__c</field>
+            <operator>EqualTo</operator>
+            <value>
+                <stringValue>Onsite Inspection</stringValue>
+            </value>
+        </filters>
+        <filters>
+            <field>Retention_Plan_Action__c</field>
+            <operator>EqualTo</operator>
+            <value>
+                <stringValue>Virtual Inspection</stringValue>
+            </value>
+        </filters>
+        <getFirstRecordOnly>true</getFirstRecordOnly>
+        <object>WorkOrder</object>
+        <sortField>StartDate</sortField>
+        <sortOrder>Desc</sortOrder>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordLookups>
+    <recordUpdates>
+        <name>Update_Service_Contract</name>
+        <label>Update Service Contract</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <inputReference>$Record</inputReference>
+    </recordUpdates>
+    <start>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <doesRequireRecordChangedToMeetCriteria>true</doesRequireRecordChangedToMeetCriteria>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>Selected_Retention_Plan_Metadata__c</field>
+            <operator>EqualTo</operator>
+            <value>
+                <stringValue>Regional</stringValue>
+            </value>
+        </filters>
+        <filters>
+            <field>Next_Retention_Plan_Task__c</field>
+            <operator>EqualTo</operator>
+            <value>
+                <stringValue>Onsite Inspection</stringValue>
+            </value>
+        </filters>
+        <object>ServiceContract</object>
+        <recordTriggerType>Update</recordTriggerType>
+        <scheduledPaths>
+            <connector>
+                <targetReference>Get_Work_Order_latest_inspection</targetReference>
+            </connector>
+            <pathType>AsyncAfterCommit</pathType>
+        </scheduledPaths>
+        <triggerType>RecordAfterSave</triggerType>
+    </start>
+    <status>Draft</status>
+</Flow>

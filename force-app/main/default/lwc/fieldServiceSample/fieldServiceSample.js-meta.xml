@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<LightningComponentBundle xmlns="http://soap.sforce.com/2006/04/metadata">
+    <apiVersion>61.0</apiVersion>
+    <isExposed>true</isExposed>
+    <masterLabel>FSL Opportunity Creator</masterLabel>
+    <description>Allows Field Service users to create opportunities with elevated permissions in the mobile app</description>
+    
+    <!-- Target for Field Service Mobile App Builder -->
+    <targets>
+        <target>lightning__ECSFSApp</target>
+        <target>lightning__RecordPage</target>
+        <target>lightning__AppPage</target>
+        <target>lightning__HomePage</target>
+    </targets>
+    
+    <!-- Target configurations for different contexts -->
+    <targetConfigs>
+        <!-- Configuration for Record Pages -->
+        <targetConfig targets="lightning__RecordPage">
+            <objects>
+                <object>WorkOrder</object>
+                <object>ServiceAppointment</object>
+                <object>Asset</object>
+                <object>Case</object>
+                <object>Account</object>
+                <object>Contact</object>
+            </objects>
+        </targetConfig>
+    </targetConfigs>
+    
+    <!-- Component capabilities -->
+    <capabilities>
+        <!-- Enable if you need to create other components dynamically -->
+        <!-- <capability>lightning__dynamicComponent</capability> -->
+    </capabilities>
+</LightningComponentBundle>

@@ -1,7 +1,10 @@
 #!/usr/bin/env node
 
 const path = require('path');
+const fs = require('fs-extra');
 const SalesforceFileLoader = require('./SalesforceFileLoader');
+
+const PROCESSED_FOLDERS_FILE = path.join(__dirname, '..', 'processedFolders.json');
 
 async function main() {
     console.log('🚀 Salesforce File Loader Starting...\n');
@@ -16,6 +19,15 @@ async function main() {
     console.log(`   Client Export: ${clientExportPath}`);
     console.log(`   Data Folder: ${dataFolderPath}`);
     console.log();
+
+    // Load processed folders list
+    let processedFolders = [];
+    if (await fs.pathExists(PROCESSED_FOLDERS_FILE)) {
+        processedFolders = await fs.readJson(PROCESSED_FOLDERS_FILE);
+        console.log(`📋 Previously processed folders: ${processedFolders.length}`);
+        console.log(`📁 Skipping: ${processedFolders.join(', ')}`);
+        console.log();
+    }
     
     const loader = new SalesforceFileLoader();
     
@@ -23,11 +35,12 @@ async function main() {
         // Connect to Salesforce
         await loader.connect();
         
-        // Process files
+        // Process files with processed folders tracking
         const results = await loader.processFiles(
             clientExportPath, 
             dataFolderPath, 
-            'Account'
+            'Account',
+            processedFolders
         );
         
         // Print summary
@@ -36,7 +49,11 @@ async function main() {
         // Save error log if needed
         await loader.saveErrorLog();
         
+        // Final save of processed folders
+        await loader.saveProcessedFolders();
+        
         console.log('🎉 File loading completed!');
+        console.log(`📁 Total processed folders: ${Array.from(loader.results.processedFolders).length}`);
         
         // Exit with appropriate code
         process.exit(results.failed > 0 ? 1 : 0);

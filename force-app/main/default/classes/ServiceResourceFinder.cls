@@ -101,6 +101,8 @@ public without sharing class ServiceResourceFinder {
                        ServiceResource.Compliance__c
                 FROM ServiceTerritoryMember
                 WHERE ServiceTerritoryId = :input.territoryId
+                AND ServiceResource.IsActive = TRUE
+                AND ServiceResource.Account.Status__c != 'Inactive'
                 AND EffectiveStartDate <= :System.now()
                 AND (EffectiveEndDate = null OR EffectiveEndDate > :System.now())
             ];

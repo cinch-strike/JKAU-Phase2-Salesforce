@@ -18,7 +18,8 @@
     "file-loader:run": "node scripts/loadFiles.js",
     "file-loader:dry-run": "node scripts/dryRun.js",
     "file-loader:test-load": "node scripts/testLoad.js",
-    "file-loader:help": "echo 'Salesforce File Loader Scripts:\n  npm run file-loader:test      - Test setup and configuration\n  npm run file-loader:dry-run   - Preview what will be processed\n  npm run file-loader:test-load - Upload first 2 files only (test)\n  npm run file-loader:run       - Run full file upload process\n  See scripts/README.md for detailed documentation'"
+    "file-loader:single-folder": "node scripts/testSingleFolder.js",
+    "file-loader:help": "echo 'Salesforce File Loader Scripts:\n  npm run file-loader:test         - Test setup and configuration\n  npm run file-loader:dry-run      - Preview what will be processed\n  npm run file-loader:test-load    - Upload first 2 files only (test)\n  npm run file-loader:single-folder - Process one folder at a time\n  npm run file-loader:run          - Run full file upload process\n  See scripts/README.md for detailed documentation'"
   },
   "devDependencies": {
     "@lwc/engine-dom": "^8.18.0",

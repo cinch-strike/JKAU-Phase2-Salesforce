@@ -1,0 +1,116 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Flow xmlns="http://soap.sforce.com/2006/04/metadata">
+    <apiVersion>63.0</apiVersion>
+    <areMetricsLoggedToDataCloud>false</areMetricsLoggedToDataCloud>
+    <decisions>
+        <name>Is_Stage_Proposal_Delivered</name>
+        <label>Is Stage Proposal Delivered?</label>
+        <locationX>182</locationX>
+        <locationY>323</locationY>
+        <defaultConnectorLabel>No other Stage</defaultConnectorLabel>
+        <rules>
+            <name>Yes_Proposal_Delivered</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>$Record.StageName</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <stringValue>Proposal / Quote Delivered</stringValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Create_a_Follow_Up_Task</targetReference>
+            </connector>
+            <label>Yes Proposal Delivered</label>
+        </rules>
+    </decisions>
+    <description>With Task for Jarrod to Approve</description>
+    <environments>Default</environments>
+    <formulas>
+        <name>fx_3DaysFromToday</name>
+        <dataType>Date</dataType>
+        <expression>TODAY() + 3</expression>
+    </formulas>
+    <formulas>
+        <name>fx_TaskSubject</name>
+        <dataType>String</dataType>
+        <expression>&apos;Follow up for &apos; +  {!$Record.Name}</expression>
+    </formulas>
+    <interviewLabel>Opportunity After Save - Create Follow up Task {!$Flow.CurrentDateTime}</interviewLabel>
+    <label>Opportunity After Save - Create Follow up Task</label>
+    <processMetadataValues>
+        <name>BuilderType</name>
+        <value>
+            <stringValue>LightningFlowBuilder</stringValue>
+        </value>
+    </processMetadataValues>
+    <processMetadataValues>
+        <name>CanvasMode</name>
+        <value>
+            <stringValue>AUTO_LAYOUT_CANVAS</stringValue>
+        </value>
+    </processMetadataValues>
+    <processMetadataValues>
+        <name>OriginBuilderType</name>
+        <value>
+            <stringValue>LightningFlowBuilder</stringValue>
+        </value>
+    </processMetadataValues>
+    <processType>AutoLaunchedFlow</processType>
+    <recordCreates>
+        <name>Create_a_Follow_Up_Task</name>
+        <label>Create a Follow Up Task</label>
+        <locationX>50</locationX>
+        <locationY>431</locationY>
+        <inputAssignments>
+            <field>ActivityDate</field>
+            <value>
+                <elementReference>fx_3DaysFromToday</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>OwnerId</field>
+            <value>
+                <elementReference>$User.Id</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>Subject</field>
+            <value>
+                <elementReference>fx_TaskSubject</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>TaskSubtype</field>
+            <value>
+                <stringValue>Task</stringValue>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>WhatId</field>
+            <value>
+                <elementReference>$Record.Id</elementReference>
+            </value>
+        </inputAssignments>
+        <object>Task</object>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordCreates>
+    <start>
+        <locationX>56</locationX>
+        <locationY>0</locationY>
+        <connector>
+            <targetReference>Is_Stage_Proposal_Delivered</targetReference>
+        </connector>
+        <filterFormula>OR(ISNEW(), ISCHANGED({!$Record.StageName}))
+&amp;&amp;
+OR(
+ISPICKVAL({!$Record.Type}, &apos;Adhoc Work (FM)&apos;),
+ISPICKVAL({!$Record.Type}, &apos;Planned Maintenance&apos;),
+ISPICKVAL({!$Record.Type}, &apos;Contract Renewal&apos;)
+)</filterFormula>
+        <object>Opportunity</object>
+        <recordTriggerType>CreateAndUpdate</recordTriggerType>
+        <triggerType>RecordAfterSave</triggerType>
+    </start>
+    <status>Draft</status>
+</Flow>

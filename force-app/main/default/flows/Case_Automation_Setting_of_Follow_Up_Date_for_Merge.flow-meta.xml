@@ -1,0 +1,110 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Flow xmlns="http://soap.sforce.com/2006/04/metadata">
+    <actionCalls>
+        <name>Format_Date</name>
+        <label>Format Date</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <actionName>DateTimeFormatterForFlow</actionName>
+        <actionType>apex</actionType>
+        <connector>
+            <targetReference>Update_Follow_Up_Date_To_Merge</targetReference>
+        </connector>
+        <flowTransactionModel>CurrentTransaction</flowTransactionModel>
+        <inputParameters>
+            <name>endDateTime</name>
+            <value>
+                <elementReference>$Record.FollowUpAppointment__c</elementReference>
+            </value>
+        </inputParameters>
+        <inputParameters>
+            <name>startDateTime</name>
+            <value>
+                <elementReference>$Record.FollowUpAppointment__c</elementReference>
+            </value>
+        </inputParameters>
+        <nameSegment>DateTimeFormatterForFlow</nameSegment>
+        <offset>0</offset>
+        <outputParameters>
+            <assignToReference>followUpDateFormatted</assignToReference>
+            <name>startTimeFormatted</name>
+        </outputParameters>
+    </actionCalls>
+    <apiVersion>64.0</apiVersion>
+    <areMetricsLoggedToDataCloud>false</areMetricsLoggedToDataCloud>
+    <environments>Default</environments>
+    <formulas>
+        <name>fx_ComputedFollowUpDate</name>
+        <dataType>String</dataType>
+        <expression>CASE(
+    WEEKDAY(DATEVALUE({!$Record.FollowUpAppointment__c})),
+    1, &quot;Sunday, &quot;,
+    2, &quot;Monday, &quot;,
+    3, &quot;Tuesday, &quot;,
+    4, &quot;Wednesday, &quot;,
+    5, &quot;Thursday, &quot;,
+    6, &quot;Friday, &quot;,
+    7, &quot;Saturday, &quot;,
+    &quot;&quot;) + 
+RIGHT(&quot;00&quot; &amp; TEXT(DAY(DATEVALUE({!$Record.FollowUpAppointment__c}))), 2) &amp; &quot;/&quot; &amp;
+RIGHT(&quot;00&quot; &amp; TEXT(MONTH(DATEVALUE({!$Record.FollowUpAppointment__c}))), 2) &amp; &quot;/&quot; &amp;
+TEXT(YEAR(DATEVALUE({!$Record.FollowUpAppointment__c}))) + &quot; at &quot; + {!followUpDateFormatted}</expression>
+    </formulas>
+    <interviewLabel>Case Automation - Setting of Follow Up Date for Merge {!$Flow.CurrentDateTime}</interviewLabel>
+    <label>Case Automation - Setting of Follow Up Date for Merge</label>
+    <processMetadataValues>
+        <name>BuilderType</name>
+        <value>
+            <stringValue>LightningFlowBuilder</stringValue>
+        </value>
+    </processMetadataValues>
+    <processMetadataValues>
+        <name>CanvasMode</name>
+        <value>
+            <stringValue>AUTO_LAYOUT_CANVAS</stringValue>
+        </value>
+    </processMetadataValues>
+    <processMetadataValues>
+        <name>OriginBuilderType</name>
+        <value>
+            <stringValue>LightningFlowBuilder</stringValue>
+        </value>
+    </processMetadataValues>
+    <processType>AutoLaunchedFlow</processType>
+    <recordUpdates>
+        <name>Update_Follow_Up_Date_To_Merge</name>
+        <label>Update Follow Up Date To Merge</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <inputAssignments>
+            <field>Follow_Up_Appointment_Date_To_Merge__c</field>
+            <value>
+                <elementReference>fx_ComputedFollowUpDate</elementReference>
+            </value>
+        </inputAssignments>
+        <inputReference>$Record</inputReference>
+    </recordUpdates>
+    <start>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <connector>
+            <targetReference>Format_Date</targetReference>
+        </connector>
+        <filterFormula>NOT(ISBLANK({!$Record.FollowUpAppointment__c}))
+&amp;&amp;
+(
+ISNEW() || ISCHANGED({!$Record.FollowUpAppointment__c})
+)</filterFormula>
+        <object>Case</object>
+        <recordTriggerType>CreateAndUpdate</recordTriggerType>
+        <triggerType>RecordAfterSave</triggerType>
+    </start>
+    <status>Draft</status>
+    <variables>
+        <name>followUpDateFormatted</name>
+        <dataType>String</dataType>
+        <isCollection>false</isCollection>
+        <isInput>false</isInput>
+        <isOutput>false</isOutput>
+    </variables>
+</Flow>

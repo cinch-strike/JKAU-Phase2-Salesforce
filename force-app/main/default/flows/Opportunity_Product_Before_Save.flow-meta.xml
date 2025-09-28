@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Flow xmlns="http://soap.sforce.com/2006/04/metadata">
+    <apiVersion>63.0</apiVersion>
+    <areMetricsLoggedToDataCloud>false</areMetricsLoggedToDataCloud>
+    <environments>Default</environments>
+    <formulas>
+        <description>Markup = ((Selling price – Cost price) / Cost price) x 100</description>
+        <name>fx_CalculatedMarkup</name>
+        <dataType>Number</dataType>
+        <expression>IF(AND(NOT(ISBLANK({!$Record.UnitPrice})),NOT(ISBLANK({!$Record.Contractor_Price__c}))),(({!$Record.UnitPrice}-{!$Record.Contractor_Price__c})/{!$Record.Contractor_Price__c} ) * 100,0)</expression>
+        <scale>2</scale>
+    </formulas>
+    <formulas>
+        <name>fx_CalculatedSalesPrice</name>
+        <dataType>Currency</dataType>
+        <expression>IF( AND(NOT ( ISNULL({!$Record.Markup__c})),NOT(ISBLANK({!$Record.Contractor_Price__c}))), {!$Record.Contractor_Price__c} + ({!$Record.Contractor_Price__c} * ({!$Record.Markup__c} / 100 ) ),{!$Record.ListPrice})</expression>
+        <scale>2</scale>
+    </formulas>
+    <interviewLabel>Opportunity Product - Before Save {!$Flow.CurrentDateTime}</interviewLabel>
+    <label>Opportunity Product Before Save - Update Fields</label>
+    <processMetadataValues>
+        <name>BuilderType</name>
+        <value>
+            <stringValue>LightningFlowBuilder</stringValue>
+        </value>
+    </processMetadataValues>
+    <processMetadataValues>
+        <name>CanvasMode</name>
+        <value>
+            <stringValue>AUTO_LAYOUT_CANVAS</stringValue>
+        </value>
+    </processMetadataValues>
+    <processMetadataValues>
+        <name>OriginBuilderType</name>
+        <value>
+            <stringValue>LightningFlowBuilder</stringValue>
+        </value>
+    </processMetadataValues>
+    <processType>AutoLaunchedFlow</processType>
+    <recordUpdates>
+        <name>Set_the_Markup</name>
+        <label>Set the Markup</label>
+        <locationX>176</locationX>
+        <locationY>287</locationY>
+        <inputAssignments>
+            <field>Markup__c</field>
+            <value>
+                <elementReference>fx_CalculatedMarkup</elementReference>
+            </value>
+        </inputAssignments>
+        <inputReference>$Record</inputReference>
+    </recordUpdates>
+    <start>
+        <locationX>50</locationX>
+        <locationY>0</locationY>
+        <connector>
+            <targetReference>Set_the_Markup</targetReference>
+        </connector>
+        <filterFormula>OR(ISNEW(), OR(ISCHANGED({!$Record.UnitPrice}), ISCHANGED({!$Record.Contractor_Price__c})))</filterFormula>
+        <object>OpportunityLineItem</object>
+        <recordTriggerType>CreateAndUpdate</recordTriggerType>
+        <triggerType>RecordBeforeSave</triggerType>
+    </start>
+    <status>Active</status>
+</Flow>

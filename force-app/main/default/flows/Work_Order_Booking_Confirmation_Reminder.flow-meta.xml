@@ -1,0 +1,224 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Flow xmlns="http://soap.sforce.com/2006/04/metadata">
+    <actionCalls>
+        <description>https://help.salesforce.com/s/articleView?id=platform.formula_using_date_datetime.htm&amp;type=5
+
+Had to do this as there is no way to know User Timezone in Formula
+
+
+A Note About Date/Time and Time Zones
+Date and Date/Time values are stored in GMT. When a record is saved, field values are adjusted from the user’s time zone to GMT, and then adjusted back to the viewer’s time zone when displayed in record detail pages and reports. With Date conversions this doesn&apos;t pose a problem, since converting a Date/Time to a Date results in the same Date value.
+
+When working with Date/Time fields and values, however, the conversion is always done in GMT, not the user’s time zone. Subtracting a standard Date/Time field from another isn’t a problem because both fields are in the same time zone. When one of the values in the calculation is a conversion from a Text or Date value to a Date/Time value, however, the results are different.
+
+Let’s say a San Francisco user enters a value of 12:00 AM on August 2, 2013 in a custom Date/Time field called Date_Time_c. This value is stored as 2013–08–02 07:00:00Z, because the time difference in Pacific Daylight Time is GMT-7. At 12:00 p.m. PDT on August 1st, the user views the record and the following formula is run:
+
+Date_Time_c - NOW()
+In the calculation, NOW() is 2013–08–01 19:00:00Z, and then subtracted from 2013–08–02 07:00:00Z, to return the expected result of 0.5 (12 hours).
+
+Suppose that instead of NOW(), the formula converts the string “2013–08–01 12:00:00” to a Date/Time value:
+
+Date_Time_c - DATETIMEVALUE( &quot;2013-08-01 12:00:00&quot; )
+In this case, DATETIMEVALUE( “2013–08–01 12:00:00” ) is 2013–08–01 12:00:00Z, and returns a result of 0.79167, or 19 hours.
+
+There’s no way to determine a user’s time zone in a formula. If all of your users are in the same time zone, you can adjust the time zone difference by adding or subtracting the time difference between the users’ time zone and GMT to your converted values. However, since time zones can be affected by Daylight Saving Time, and the start and end dates for DST are different each year, this is difficult to manage in a formula. We recommend using Apex for transactions that require converting between Date/Time values and Text or Date values.</description>
+        <name>Format_DateTime_to_User_Time</name>
+        <label>Format DateTime to User Time</label>
+        <locationX>374</locationX>
+        <locationY>276</locationY>
+        <actionName>DateTimeFormatterForFlow</actionName>
+        <actionType>apex</actionType>
+        <connector>
+            <targetReference>Has_Contact_Email</targetReference>
+        </connector>
+        <flowTransactionModel>CurrentTransaction</flowTransactionModel>
+        <inputParameters>
+            <name>endDateTime</name>
+            <value>
+                <elementReference>$Record.SchedEndTime</elementReference>
+            </value>
+        </inputParameters>
+        <inputParameters>
+            <name>startDateTime</name>
+            <value>
+                <elementReference>$Record.SchedStartTime</elementReference>
+            </value>
+        </inputParameters>
+        <nameSegment>DateTimeFormatterForFlow</nameSegment>
+        <offset>0</offset>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </actionCalls>
+    <actionCalls>
+        <name>Send_Email_to_Client</name>
+        <label>Send Email to Client</label>
+        <locationX>242</locationX>
+        <locationY>492</locationY>
+        <actionName>emailSimple</actionName>
+        <actionType>emailSimple</actionType>
+        <flowTransactionModel>CurrentTransaction</flowTransactionModel>
+        <inputParameters>
+            <name>emailAddresses</name>
+            <value>
+                <elementReference>$Record.FSSK__FSK_Work_Order__r.Contact.Email</elementReference>
+            </value>
+        </inputParameters>
+        <inputParameters>
+            <name>ccRecipientAddressList</name>
+            <value>
+                <elementReference>$User.Email</elementReference>
+            </value>
+        </inputParameters>
+        <inputParameters>
+            <name>senderType</name>
+            <value>
+                <stringValue>OrgWideEmailAddress</stringValue>
+            </value>
+        </inputParameters>
+        <inputParameters>
+            <name>senderAddress</name>
+            <value>
+                <stringValue>no-reply@jkfm.com.au</stringValue>
+            </value>
+        </inputParameters>
+        <inputParameters>
+            <name>emailSubject</name>
+            <value>
+                <elementReference>txt_Subject</elementReference>
+            </value>
+        </inputParameters>
+        <inputParameters>
+            <name>emailBody</name>
+            <value>
+                <elementReference>txt_EmailBodyClient</elementReference>
+            </value>
+        </inputParameters>
+        <inputParameters>
+            <name>sendRichBody</name>
+            <value>
+                <booleanValue>true</booleanValue>
+            </value>
+        </inputParameters>
+        <inputParameters>
+            <name>relatedRecordId</name>
+            <value>
+                <elementReference>$Record.FSSK__FSK_Work_Order__c</elementReference>
+            </value>
+        </inputParameters>
+        <inputParameters>
+            <name>logEmailOnSend</name>
+            <value>
+                <booleanValue>true</booleanValue>
+            </value>
+        </inputParameters>
+        <nameSegment>emailSimple</nameSegment>
+        <offset>0</offset>
+    </actionCalls>
+    <apiVersion>63.0</apiVersion>
+    <areMetricsLoggedToDataCloud>false</areMetricsLoggedToDataCloud>
+    <decisions>
+        <name>Has_Contact_Email</name>
+        <label>Has Contact Email?</label>
+        <locationX>374</locationX>
+        <locationY>384</locationY>
+        <defaultConnectorLabel>No</defaultConnectorLabel>
+        <rules>
+            <name>Yes</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>$Record.FSSK__FSK_Work_Order__r.Contact.Email</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue>
+                    <booleanValue>false</booleanValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Send_Email_to_Client</targetReference>
+            </connector>
+            <label>Yes</label>
+        </rules>
+    </decisions>
+    <description>This Flow sends a Booking confirmation reminder before the schedule start time</description>
+    <environments>Default</environments>
+    <formulas>
+        <name>fx_DurationForEmail</name>
+        <dataType>String</dataType>
+        <expression>IF( ({!$Record.SchedEndTime} - {!$Record.SchedStartTime}) &lt; 1, TEXT(FLOOR( (({!$Record.SchedEndTime} - {!$Record.SchedStartTime}) * 24))) &amp; &quot; Hours &quot; &amp; TEXT(MOD( ({!$Record.SchedEndTime} - {!$Record.SchedStartTime}) * 24 * 60, 60)) &amp; &quot; Minutes&quot; , TEXT(({!$Record.SchedEndTime} - {!$Record.SchedStartTime})) + &apos; Days&apos;)</expression>
+    </formulas>
+    <formulas>
+        <name>fx_ScheduledStartDateOnly</name>
+        <dataType>Date</dataType>
+        <expression>DATEVALUE({!$Record.SchedStartTime})</expression>
+    </formulas>
+    <interviewLabel>Work Order Booking Confirmation Reminder {!$Flow.CurrentDateTime}</interviewLabel>
+    <label>Work Order Booking Confirmation Reminder</label>
+    <processMetadataValues>
+        <name>BuilderType</name>
+        <value>
+            <stringValue>LightningFlowBuilder</stringValue>
+        </value>
+    </processMetadataValues>
+    <processMetadataValues>
+        <name>CanvasMode</name>
+        <value>
+            <stringValue>AUTO_LAYOUT_CANVAS</stringValue>
+        </value>
+    </processMetadataValues>
+    <processMetadataValues>
+        <name>OriginBuilderType</name>
+        <value>
+            <stringValue>LightningFlowBuilder</stringValue>
+        </value>
+    </processMetadataValues>
+    <processType>AutoLaunchedFlow</processType>
+    <start>
+        <locationX>50</locationX>
+        <locationY>0</locationY>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>Status</field>
+            <operator>EqualTo</operator>
+            <value>
+                <stringValue>Dispatched</stringValue>
+            </value>
+        </filters>
+        <filters>
+            <field>FSSK__FSK_Assigned_Service_Resource__c</field>
+            <operator>IsNull</operator>
+            <value>
+                <booleanValue>false</booleanValue>
+            </value>
+        </filters>
+        <filters>
+            <field>SchedStartTime</field>
+            <operator>IsNull</operator>
+            <value>
+                <booleanValue>false</booleanValue>
+            </value>
+        </filters>
+        <object>ServiceAppointment</object>
+        <recordTriggerType>CreateAndUpdate</recordTriggerType>
+        <scheduledPaths>
+            <name>X12_Hours_Before_Scheduled_Time</name>
+            <connector>
+                <targetReference>Format_DateTime_to_User_Time</targetReference>
+            </connector>
+            <label>12 Hours Before Scheduled Time</label>
+            <offsetNumber>-12</offsetNumber>
+            <offsetUnit>Hours</offsetUnit>
+            <recordField>SchedStartTime</recordField>
+            <timeSource>RecordField</timeSource>
+        </scheduledPaths>
+        <triggerType>RecordAfterSave</triggerType>
+    </start>
+    <status>Obsolete</status>
+    <textTemplates>
+        <name>txt_EmailBodyClient</name>
+        <isViewedAsPlainText>false</isViewedAsPlainText>
+        <text>&lt;p&gt;&lt;span style=&quot;font-size: 11pt;&quot;&gt;Please be advised of the following confirmation of service date:&lt;/span&gt;&lt;/p&gt;&lt;p&gt;&lt;span style=&quot;font-size: 11pt;&quot;&gt;&amp;nbsp;&lt;/span&gt;&lt;/p&gt;&lt;p&gt;&lt;span style=&quot;font-size: 11pt;&quot;&gt;Site Address: {!$Record.FSSK__FSK_Work_Order__r.Account.Physical_Address_Formatted__c}&lt;/span&gt;&lt;/p&gt;&lt;p&gt;&lt;span style=&quot;font-size: 11pt;&quot;&gt;Service Description: {!$Record.FSSK__FSK_Work_Order__r.Subject}&lt;/span&gt;&lt;/p&gt;&lt;p&gt;&lt;span style=&quot;font-size: 11pt;&quot;&gt;Confirmed Service Date: &lt;/span&gt;&lt;span style=&quot;font-size: 14.6667px; color: rgb(68, 68, 68); background-color: rgb(255, 255, 255);&quot;&gt;{!fx_ScheduledStartDateOnly}&lt;/span&gt;&lt;/p&gt;&lt;p&gt;&lt;span style=&quot;font-size: 11pt;&quot;&gt;Attendance Time Window: &lt;/span&gt;&lt;span style=&quot;font-size: 14.6667px; color: rgb(68, 68, 68); background-color: rgb(255, 255, 255);&quot;&gt;between {!Format_DateTime_to_User_Time.startTimeFormatted} and {{!Format_DateTime_to_User_Time.endTimeFormatted}&lt;/span&gt;&lt;/p&gt;&lt;p&gt;&lt;span style=&quot;font-size: 11pt;&quot;&gt;Estimated&amp;nbsp;Service Duration: {!fx_DurationForEmail}&lt;/span&gt;&lt;/p&gt;&lt;p&gt;&lt;br&gt;&lt;/p&gt;&lt;p&gt;&lt;span style=&quot;font-size: 11pt;&quot;&gt;Service Provider Name: {!$Record.FSSK__FSK_Assigned_Service_Resource__r.Name}&lt;/span&gt;&lt;/p&gt;&lt;p&gt;&lt;span style=&quot;font-size: 11pt;&quot;&gt;Service Provider Phone: {!$Record.FSSK__FSK_Assigned_Service_Resource__r.RelatedRecord.MobilePhone}&lt;/span&gt;&lt;/p&gt;&lt;p&gt;&lt;span style=&quot;font-size: 11pt;&quot;&gt;&amp;nbsp;&lt;/span&gt;&lt;/p&gt;&lt;p&gt;&lt;span style=&quot;font-size: 11pt;&quot;&gt;If there is any change required to the above confirmed service time, please contact JKFM immediately on&amp;nbsp;&lt;/span&gt;&lt;a href=&quot;mailto:facilities@jkfm.com.au&quot; rel=&quot;noopener noreferrer&quot; target=&quot;_blank&quot; style=&quot;font-size: 12pt; color: rgb(70, 120, 134);&quot;&gt;&lt;u&gt;facilities@jkfm.com.au&lt;/u&gt;&lt;/a&gt;&lt;span style=&quot;font-size: 11pt;&quot;&gt;&amp;nbsp;or 1800 181 696.&lt;/span&gt;&lt;/p&gt;&lt;p&gt;&lt;span style=&quot;font-size: 11pt;&quot;&gt;&amp;nbsp;&lt;/span&gt;&lt;/p&gt;&lt;p&gt;&lt;span style=&quot;font-size: 11pt;&quot;&gt;Regards&lt;/span&gt;&lt;/p&gt;&lt;p&gt;&lt;br&gt;&lt;/p&gt;&lt;table class=&quot;ql-table-blob&quot; border=&quot;0&quot; style=&quot;color: rgb(34, 34, 34); font-family: Arial, Helvetica, sans-serif; font-size: small; background-color: rgb(255, 255, 255);&quot;&gt;&lt;tbody&gt;&lt;tr style=&quot;height: 163pt;&quot;&gt;&lt;td style=&quot;margin: 0px; width: 339.8pt; padding: 0cm; height: 163pt;&quot; valign=&quot;top&quot; width=&quot;453&quot;&gt;&lt;table cellpadding=&quot;0&quot; cellspacing=&quot;0&quot; border=&quot;0&quot;&gt;&lt;tbody&gt;&lt;tr style=&quot;height: 163pt;&quot;&gt;&lt;td style=&quot;margin: 0px; width: 268.55pt; padding: 0cm; height: 163pt;&quot; valign=&quot;top&quot; width=&quot;358&quot;&gt;&lt;table cellpadding=&quot;0&quot; cellspacing=&quot;0&quot; border=&quot;0&quot;&gt;&lt;tbody&gt;&lt;tr style=&quot;height: 63.75pt;&quot;&gt;&lt;td style=&quot;margin: 0px; width: 268.55pt; padding: 0cm; height: 63.75pt;&quot; valign=&quot;top&quot; width=&quot;358&quot;&gt;&lt;table style=&quot;width: 312.781px;&quot; width=&quot;100%&quot; cellpadding=&quot;0&quot; cellspacing=&quot;0&quot; border=&quot;0&quot;&gt;&lt;tbody&gt;&lt;tr style=&quot;height: 25.5pt;&quot;&gt;&lt;td style=&quot;margin: 0px; width: 268.55pt; padding: 0cm; height: 25.5pt;&quot; valign=&quot;top&quot; width=&quot;358&quot;&gt;&lt;table cellpadding=&quot;0&quot; cellspacing=&quot;0&quot; border=&quot;0&quot;&gt;&lt;tbody&gt;&lt;tr style=&quot;height: 25.5pt;&quot;&gt;&lt;td style=&quot;margin: 0px; width: 161.5pt; padding: 0cm; height: 25.5pt;&quot; width=&quot;215&quot;&gt;&lt;p style=&quot;line-height: 24pt;&quot;&gt;&lt;b&gt;&lt;span style=&quot;font-size: 16.5pt; font-family: Verdana, sans-serif; color: rgb(86, 86, 86);&quot;&gt;Facilities&amp;nbsp;Support&lt;/span&gt;&lt;/b&gt;&lt;u&gt;&lt;/u&gt;&lt;u&gt;&lt;/u&gt;&lt;/p&gt;&lt;/td&gt;&lt;/tr&gt;&lt;/tbody&gt;&lt;/table&gt;&lt;/td&gt;&lt;/tr&gt;&lt;tr style=&quot;height: 22.5pt;&quot;&gt;&lt;td style=&quot;margin: 0px; width: 268.55pt; padding: 0cm; height: 22.5pt;&quot; valign=&quot;top&quot; width=&quot;358&quot;&gt;&lt;table cellpadding=&quot;0&quot; cellspacing=&quot;0&quot; border=&quot;0&quot;&gt;&lt;tbody&gt;&lt;tr style=&quot;height: 19.5pt;&quot;&gt;&lt;td style=&quot;margin: 0px; width: 111.4pt; padding: 3pt 0cm 0cm; height: 19.5pt;&quot; valign=&quot;top&quot; width=&quot;149&quot;&gt;&lt;p&gt;&lt;b&gt;&lt;span style=&quot;font-size: 13.5pt; font-family: Verdana, sans-serif; color: rgb(214, 187, 128);&quot;&gt;JKFM&amp;nbsp;Facilities&lt;/span&gt;&lt;/b&gt;&lt;u&gt;&lt;/u&gt;&lt;u&gt;&lt;/u&gt;&lt;/p&gt;&lt;/td&gt;&lt;/tr&gt;&lt;/tbody&gt;&lt;/table&gt;&lt;/td&gt;&lt;/tr&gt;&lt;/tbody&gt;&lt;/table&gt;&lt;/td&gt;&lt;/tr&gt;&lt;tr style=&quot;height: 99.25pt;&quot;&gt;&lt;td style=&quot;margin: 0px; width: 268.55pt; padding: 12pt 0cm 0cm; height: 99.25pt;&quot; valign=&quot;top&quot; width=&quot;358&quot;&gt;&lt;table cellpadding=&quot;0&quot; cellspacing=&quot;0&quot; border=&quot;0&quot;&gt;&lt;tbody&gt;&lt;tr style=&quot;height: 15.75pt;&quot;&gt;&lt;td style=&quot;margin: 0px; width: 261.1pt; padding: 0cm 7.5pt 0cm 0cm; height: 15.75pt;&quot; valign=&quot;top&quot; width=&quot;348&quot;&gt;&lt;p&gt;&lt;u&gt;&lt;span style=&quot;font-size: 10pt; font-family: Verdana, sans-serif; color: rgb(86, 86, 86);&quot;&gt;&lt;a style=&quot;color: rgb(17, 85, 204);&quot; href=&quot;tel:1800%20181%20696&quot;&gt;&lt;span style=&quot;font-family: Aptos, sans-serif; color: rgb(86, 86, 86);&quot;&gt;1800&amp;nbsp;181&amp;nbsp;696&lt;/span&gt;&lt;/a&gt;&lt;/span&gt;&lt;/u&gt;&lt;u&gt;&lt;/u&gt;&lt;u&gt;&lt;/u&gt;&lt;/p&gt;&lt;/td&gt;&lt;/tr&gt;&lt;tr style=&quot;height: 5.25pt;&quot;&gt;&lt;td style=&quot;margin: 0px; width: 268.55pt; padding: 5.25pt 7.5pt 0cm 0cm; height: 5.25pt;&quot; valign=&quot;top&quot; width=&quot;358&quot;&gt;&lt;/td&gt;&lt;/tr&gt;&lt;tr style=&quot;height: 20pt;&quot;&gt;&lt;td style=&quot;margin: 0px; width: 268.55pt; padding: 5.25pt 7.5pt 0cm 0cm; height: 20pt;&quot; valign=&quot;top&quot; width=&quot;358&quot;&gt;&lt;table cellpadding=&quot;0&quot; cellspacing=&quot;0&quot; border=&quot;0&quot;&gt;&lt;tbody&gt;&lt;tr style=&quot;height: 14.75pt;&quot;&gt;&lt;td style=&quot;margin: 0px; width: 114pt; padding: 0cm; height: 14.75pt;&quot; width=&quot;152&quot;&gt;&lt;p style=&quot;line-height: 14pt;&quot;&gt;&lt;u&gt;&lt;span style=&quot;font-size: 10pt; font-family: Verdana, sans-serif; color: rgb(86, 86, 86);&quot;&gt;&lt;a style=&quot;color: rgb(17, 85, 204);&quot; href=&quot;mailto:facilities@jkfm.com.au&quot;&gt;&lt;span style=&quot;font-family: Aptos, sans-serif; color: rgb(86, 86, 86);&quot;&gt;facilities@jkfm.com.au&lt;/span&gt;&lt;/a&gt;&lt;/span&gt;&lt;/u&gt;&lt;u&gt;&lt;/u&gt;&lt;u&gt;&lt;/u&gt;&lt;/p&gt;&lt;/td&gt;&lt;/tr&gt;&lt;/tbody&gt;&lt;/table&gt;&lt;/td&gt;&lt;/tr&gt;&lt;tr style=&quot;height: 14.75pt;&quot;&gt;&lt;td style=&quot;margin: 0px; width: 268.55pt; padding: 0cm; height: 14.75pt;&quot; valign=&quot;top&quot; width=&quot;358&quot;&gt;&lt;table cellpadding=&quot;0&quot; cellspacing=&quot;0&quot; border=&quot;0&quot;&gt;&lt;tbody&gt;&lt;tr style=&quot;height: 14.75pt;&quot;&gt;&lt;td style=&quot;margin: 0px; width: 63.2pt; padding: 0cm; height: 14.75pt;&quot; width=&quot;84&quot;&gt;&lt;p style=&quot;line-height: 14pt;&quot;&gt;&lt;u&gt;&lt;span style=&quot;font-size: 10pt; font-family: Verdana, sans-serif; color: rgb(86, 86, 86);&quot;&gt;&lt;a style=&quot;color: rgb(17, 85, 204);&quot; data-saferedirecturl=&quot;https://www.google.com/url?q=https://au.content.exclaimer.net/?url%3Dhttps%253A%252F%252Fwww.jkfm.com.au%252F%26tenantid%3DXhIYG98EEe2fcQAiSJaubA%26templateid%3Dbdf780264295ee118925000d3a6a3283%26excomponentid%3DDmmD1fSa4AizKTfHl5JoWFL9YWtTHjBcVfp6XEZ08Mk%26excomponenttype%3DLink%26signature%3DstFa_0pyrrOcxPji3dWt2ky62g35eRHv2n0PcLJC8Ouy5cnf7CYnNz6yQipXX9uVZnw_2Mot95YUEMUMnzl1EbZqMR2NOHEjzq0uxeQc6A89VqId0zCuPoJ78bRUt5oBGFMKSHqNjVrDJIXl-gBqwa9rGVzXLyobabn-AeJUdrpnD07RO8rnvAz6otfdN2kGlR-gQygv3VsgGjWHntmxabBcHyNtknhs9NVbhrwplRJc33wPX_Yp6VU_oC4BU9jtXhsmS95_zXpLXjQdt2XFQu1hXrhUAFVkIn23On9duG3cfjHSbLicqWrqWYjfwWNrLCjYfHcW5CoT-gFroILG4w%26v%3D1%26imprintMessageId%3Dbbb9b4cd-b8b9-45b4-a2a6-7eb11986d280%26imprintMessageId%3D6be9fd6d-edbd-4d5b-9f71-3eced9fdf6f1%26imprintMessageId%3Dafc9f1e4-eadd-47e0-88d0-5a41ad82b852&amp;amp;source=gmail&amp;amp;ust=1744342037914000&amp;amp;usg=AOvVaw2NzuytI_ThC_dsfn8ireoq&quot; href=&quot;https://au.content.exclaimer.net/?url=https%3A%2F%2Fwww.jkfm.com.au%2F&amp;amp;tenantid=XhIYG98EEe2fcQAiSJaubA&amp;amp;templateid=bdf780264295ee118925000d3a6a3283&amp;amp;excomponentid=DmmD1fSa4AizKTfHl5JoWFL9YWtTHjBcVfp6XEZ08Mk&amp;amp;excomponenttype=Link&amp;amp;signature=stFa_0pyrrOcxPji3dWt2ky62g35eRHv2n0PcLJC8Ouy5cnf7CYnNz6yQipXX9uVZnw_2Mot95YUEMUMnzl1EbZqMR2NOHEjzq0uxeQc6A89VqId0zCuPoJ78bRUt5oBGFMKSHqNjVrDJIXl-gBqwa9rGVzXLyobabn-AeJUdrpnD07RO8rnvAz6otfdN2kGlR-gQygv3VsgGjWHntmxabBcHyNtknhs9NVbhrwplRJc33wPX_Yp6VU_oC4BU9jtXhsmS95_zXpLXjQdt2XFQu1hXrhUAFVkIn23On9duG3cfjHSbLicqWrqWYjfwWNrLCjYfHcW5CoT-gFroILG4w&amp;amp;v=1&amp;amp;imprintMessageId=bbb9b4cd-b8b9-45b4-a2a6-7eb11986d280&amp;amp;imprintMessageId=6be9fd6d-edbd-4d5b-9f71-3eced9fdf6f1&amp;amp;imprintMessageId=afc9f1e4-eadd-47e0-88d0-5a41ad82b852&quot;&gt;&lt;span style=&quot;font-family: Aptos, sans-serif; color: rgb(86, 86, 86);&quot;&gt;jkfm.com.au&lt;/span&gt;&lt;/a&gt;&lt;/span&gt;&lt;/u&gt;&lt;u&gt;&lt;/u&gt;&lt;u&gt;&lt;/u&gt;&lt;/p&gt;&lt;/td&gt;&lt;/tr&gt;&lt;/tbody&gt;&lt;/table&gt;&lt;/td&gt;&lt;/tr&gt;&lt;tr style=&quot;height: 15.75pt;&quot;&gt;&lt;td style=&quot;margin: 0px; width: 261.1pt; padding: 0cm; height: 15.75pt;&quot; valign=&quot;top&quot; width=&quot;348&quot;&gt;&lt;p&gt;&lt;span style=&quot;font-size: 10.5pt; font-family: Arial, sans-serif; color: rgb(86, 86, 86);&quot;&gt;&amp;nbsp;&lt;/span&gt;&lt;u&gt;&lt;/u&gt;&lt;u&gt;&lt;/u&gt;&lt;/p&gt;&lt;/td&gt;&lt;/tr&gt;&lt;tr style=&quot;height: 15.75pt;&quot;&gt;&lt;td style=&quot;margin: 0px; width: 268.55pt; padding: 0cm; height: 15.75pt;&quot; valign=&quot;top&quot; width=&quot;358&quot;&gt;&lt;table cellpadding=&quot;0&quot; cellspacing=&quot;0&quot; border=&quot;0&quot;&gt;&lt;tbody&gt;&lt;tr style=&quot;height: 15.75pt;&quot;&gt;&lt;td style=&quot;margin: 0px; width: 162.75pt; padding: 0cm; height: 15.75pt;&quot; valign=&quot;top&quot; width=&quot;217&quot;&gt;&lt;p&gt;&lt;span style=&quot;font-size: 10pt; font-family: Verdana, sans-serif; color: rgb(86, 86, 86);&quot;&gt;Sky&amp;nbsp;Level,&amp;nbsp;301&amp;nbsp;Coronation&amp;nbsp;Drive&lt;/span&gt;&lt;u&gt;&lt;/u&gt;&lt;u&gt;&lt;/u&gt;&lt;/p&gt;&lt;/td&gt;&lt;td style=&quot;margin: 0px; width: 7.15pt; padding: 0cm; height: 15.75pt;&quot; valign=&quot;top&quot; width=&quot;10&quot;&gt;&lt;p&gt;&lt;span style=&quot;font-size: 10pt; font-family: Verdana, sans-serif; color: rgb(86, 86, 86);&quot;&gt;,&amp;nbsp;&lt;/span&gt;&lt;u&gt;&lt;/u&gt;&lt;u&gt;&lt;/u&gt;&lt;/p&gt;&lt;/td&gt;&lt;td style=&quot;margin: 0px; width: 30.25pt; padding: 0cm; height: 15.75pt;&quot; valign=&quot;top&quot; width=&quot;40&quot;&gt;&lt;p&gt;&lt;span style=&quot;font-size: 10pt; font-family: Verdana, sans-serif; color: rgb(86, 86, 86);&quot;&gt;Milton&lt;/span&gt;&lt;u&gt;&lt;/u&gt;&lt;u&gt;&lt;/u&gt;&lt;/p&gt;&lt;/td&gt;&lt;td style=&quot;margin: 0px; width: 7.15pt; padding: 0cm; height: 15.75pt;&quot; valign=&quot;top&quot; width=&quot;10&quot;&gt;&lt;p&gt;&lt;span style=&quot;font-size: 10pt; font-family: Verdana, sans-serif; color: rgb(86, 86, 86);&quot;&gt;,&amp;nbsp;&lt;/span&gt;&lt;u&gt;&lt;/u&gt;&lt;u&gt;&lt;/u&gt;&lt;/p&gt;&lt;/td&gt;&lt;td style=&quot;margin: 0px; width: 21.15pt; padding: 0cm; height: 15.75pt;&quot; valign=&quot;top&quot; width=&quot;28&quot;&gt;&lt;p&gt;&lt;span style=&quot;font-size: 10pt; font-family: Verdana, sans-serif; color: rgb(86, 86, 86);&quot;&gt;QLD&lt;/span&gt;&lt;u&gt;&lt;/u&gt;&lt;u&gt;&lt;/u&gt;&lt;/p&gt;&lt;/td&gt;&lt;td style=&quot;margin: 0px; width: 7.15pt; padding: 0cm; height: 15.75pt;&quot; valign=&quot;top&quot; width=&quot;10&quot;&gt;&lt;p&gt;&lt;span style=&quot;font-size: 10pt; font-family: Verdana, sans-serif; color: rgb(86, 86, 86);&quot;&gt;,&amp;nbsp;&lt;/span&gt;&lt;u&gt;&lt;/u&gt;&lt;u&gt;&lt;/u&gt;&lt;/p&gt;&lt;/td&gt;&lt;td style=&quot;margin: 0px; width: 25.45pt; padding: 0cm; height: 15.75pt;&quot; valign=&quot;top&quot; width=&quot;34&quot;&gt;&lt;p&gt;&lt;span style=&quot;font-size: 10pt; font-family: Verdana, sans-serif; color: rgb(86, 86, 86);&quot;&gt;4064&lt;/span&gt;&lt;u&gt;&lt;/u&gt;&lt;u&gt;&lt;/u&gt;&lt;/p&gt;&lt;/td&gt;&lt;/tr&gt;&lt;/tbody&gt;&lt;/table&gt;&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td style=&quot;margin: 0px; width: 268.55pt; padding: 0cm;&quot; valign=&quot;top&quot; width=&quot;358&quot;&gt;&lt;/td&gt;&lt;/tr&gt;&lt;/tbody&gt;&lt;/table&gt;&lt;/td&gt;&lt;/tr&gt;&lt;/tbody&gt;&lt;/table&gt;&lt;/td&gt;&lt;/tr&gt;&lt;/tbody&gt;&lt;/table&gt;&lt;/td&gt;&lt;/tr&gt;&lt;tr style=&quot;height: 15.75pt;&quot;&gt;&lt;td style=&quot;margin: 0px; width: 339.8pt; padding: 0cm; height: 15.75pt;&quot; valign=&quot;top&quot; width=&quot;453&quot;&gt;&lt;p&gt;&lt;span style=&quot;font-size: 7.5pt; font-family: Verdana, sans-serif; color: rgb(214, 187, 128);&quot;&gt;BRISBANE&amp;nbsp;‑&amp;nbsp;SYDNEY&amp;nbsp;‑&amp;nbsp;MELBOURNE&amp;nbsp;‑&amp;nbsp;PERTH&amp;nbsp;‑&amp;nbsp;ADELAIDE&amp;nbsp;‑&amp;nbsp;DARWIN&amp;nbsp;‑&amp;nbsp;HOBART&amp;nbsp;‑&amp;nbsp;CANBERRA&lt;/span&gt;&lt;/p&gt;&lt;/td&gt;&lt;/tr&gt;&lt;/tbody&gt;&lt;/table&gt;&lt;p&gt;&lt;br&gt;&lt;/p&gt;&lt;p&gt;&lt;img src=&quot;https://janikingau.file.force.com/sfc/servlet.shepherd/version/download/068Mo00000axrzp?asPdf=false&amp;amp;operationContext=CHATTER&quot; alt=&quot;JKFM Footer.jpg&quot;&gt;&lt;/p&gt;</text>
+    </textTemplates>
+    <textTemplates>
+        <name>txt_Subject</name>
+        <isViewedAsPlainText>true</isViewedAsPlainText>
+        <text>Reminder: CONFIRMATION OF SERVICE DATE FOR WORK ORDER: {!$Record.FSSK__FSK_Work_Order__r.WorkOrderNumber} - {!$Record.FSSK__FSK_Work_Order__r.Account.Name}  {!$Record.FSSK__FSK_Work_Order__r.Client_Reference_No__c}</text>
+    </textTemplates>
+</Flow>

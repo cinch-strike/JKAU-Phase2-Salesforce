@@ -1,0 +1,122 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Flow xmlns="http://soap.sforce.com/2006/04/metadata">
+    <apiVersion>62.0</apiVersion>
+    <areMetricsLoggedToDataCloud>false</areMetricsLoggedToDataCloud>
+    <assignments>
+        <name>Set_Defaults_for_Adhoc_Opportunity</name>
+        <label>Set Defaults for Adhoc Opportunity</label>
+        <locationX>50</locationX>
+        <locationY>395</locationY>
+        <assignmentItems>
+            <assignToReference>$Record.FrequencyofCharges__c</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <stringValue>per item</stringValue>
+            </value>
+        </assignmentItems>
+        <connector>
+            <targetReference>User_Profile</targetReference>
+        </connector>
+    </assignments>
+    <decisions>
+        <name>Check_the_Type</name>
+        <label>Check the Type</label>
+        <locationX>182</locationX>
+        <locationY>287</locationY>
+        <defaultConnector>
+            <targetReference>User_Profile</targetReference>
+        </defaultConnector>
+        <defaultConnectorLabel>Others</defaultConnectorLabel>
+        <rules>
+            <name>Adhoc_Opportunity</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>$Record.Type</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <stringValue>Adhoc</stringValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Set_Defaults_for_Adhoc_Opportunity</targetReference>
+            </connector>
+            <label>Adhoc Opportunity</label>
+        </rules>
+    </decisions>
+    <decisions>
+        <name>User_Profile</name>
+        <label>User Profile</label>
+        <locationX>182</locationX>
+        <locationY>587</locationY>
+        <defaultConnectorLabel>Other Profile</defaultConnectorLabel>
+        <rules>
+            <name>JKAH_User</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>$Profile.Name</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <stringValue>JKAH Standard User</stringValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Set_the_Type</targetReference>
+            </connector>
+            <label>JKAH User</label>
+        </rules>
+    </decisions>
+    <environments>Default</environments>
+    <interviewLabel>Opportunity Before Save - Update Fields {!$Flow.CurrentDateTime}</interviewLabel>
+    <label>Opportunity Before Save - Update Fields</label>
+    <processMetadataValues>
+        <name>BuilderType</name>
+        <value>
+            <stringValue>LightningFlowBuilder</stringValue>
+        </value>
+    </processMetadataValues>
+    <processMetadataValues>
+        <name>CanvasMode</name>
+        <value>
+            <stringValue>AUTO_LAYOUT_CANVAS</stringValue>
+        </value>
+    </processMetadataValues>
+    <processMetadataValues>
+        <name>OriginBuilderType</name>
+        <value>
+            <stringValue>LightningFlowBuilder</stringValue>
+        </value>
+    </processMetadataValues>
+    <processType>AutoLaunchedFlow</processType>
+    <recordUpdates>
+        <name>Set_the_Type</name>
+        <label>Set the Type</label>
+        <locationX>50</locationX>
+        <locationY>695</locationY>
+        <inputAssignments>
+            <field>Type</field>
+            <value>
+                <stringValue>Outsource Hospitality</stringValue>
+            </value>
+        </inputAssignments>
+        <inputReference>$Record</inputReference>
+    </recordUpdates>
+    <start>
+        <locationX>56</locationX>
+        <locationY>0</locationY>
+        <connector>
+            <targetReference>Check_the_Type</targetReference>
+        </connector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>Type</field>
+            <operator>EqualTo</operator>
+            <value>
+                <stringValue></stringValue>
+            </value>
+        </filters>
+        <object>Opportunity</object>
+        <recordTriggerType>Create</recordTriggerType>
+        <triggerType>RecordBeforeSave</triggerType>
+    </start>
+    <status>Active</status>
+</Flow>

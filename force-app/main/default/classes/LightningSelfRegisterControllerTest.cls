@@ -38,10 +38,7 @@ public with sharing class LightningSelfRegisterControllerTest {
  /* Verifies SelfRegistration flow with an accounId that is created within the test */
  @IsTest
  static void testSelfRegisterWithCreatedAccount() {
- 
-  Account businessUnit = new Account(Name = 'JKFM', Type = 'Business Unit');
-  insert businessUnit;
-  Account acc = new Account(name = 'test acc', Primary_Ownership__c = businessUnit.Id);
+  Account acc = new Account(name = 'test acc');
   insert acc;
   List < Account > accounts = [SELECT Id FROM Account LIMIT 1];
   System.assert(!accounts.isEmpty(), 'There must be at least one account in this environment!');

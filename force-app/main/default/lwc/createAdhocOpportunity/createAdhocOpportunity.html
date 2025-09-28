@@ -1,0 +1,194 @@
+<template>
+    <lightning-card title="Create Adhoc Opportunity" icon-name="standard:opportunity">
+        <div class="slds-p-around_medium">
+            <!-- Loading spinner -->
+            <template if:true={isLoading}>
+                <lightning-spinner alternative-text="Creating opportunity..." size="medium"></lightning-spinner>
+            </template>
+
+            <!-- Offline indicator -->
+            <template if:true={isOffline}>
+                <div class="slds-notify slds-notify_alert slds-theme_alert-texture slds-theme_warning slds-m-bottom_medium" role="alert">
+                    <span class="slds-assistive-text">Warning</span>
+                    <lightning-icon icon-name="utility:warning" size="x-small" class="slds-m-right_x-small"></lightning-icon>
+                    You are currently offline. Please connect to create opportunities.
+                </div>
+            </template>
+
+            <!-- Success state -->
+            <template if:true={showSuccess}>
+                <div class="slds-notify slds-notify_alert slds-theme_alert-texture slds-theme_success slds-m-bottom_medium" role="alert">
+                    <span class="slds-assistive-text">Success</span>
+                    <lightning-icon icon-name="utility:success" size="small" class="slds-m-right_x-small"></lightning-icon>
+                    <h3 class="slds-text-heading_small">Opportunity Created Successfully!</h3>
+                </div>
+                
+                <div class="slds-text-align_center slds-p-around_large">
+                    <lightning-icon icon-name="standard:opportunity" size="large" class="slds-m-bottom_medium"></lightning-icon>
+                    <p class="slds-text-heading_medium slds-m-bottom_small">Your opportunity has been created</p>
+                    <p class="slds-text-body_regular slds-text-color_weak slds-m-bottom_large">
+                        The opportunity is now available in Salesforce
+                    </p>
+                    
+                    <lightning-button-group>
+                        <lightning-button 
+                            variant="brand" 
+                            label="View Opportunity" 
+                            icon-name="utility:preview"
+                            onclick={viewOpportunity}>
+                        </lightning-button>
+                        
+                        <lightning-button 
+                            variant="neutral" 
+                            label="Create Another" 
+                            icon-name="utility:add"
+                            onclick={createAnother}>
+                        </lightning-button>
+                    </lightning-button-group>
+                </div>
+            </template>
+
+            <!-- Opportunity creation form -->
+            <template if:false={showSuccess}>
+                <div class="slds-grid slds-wrap slds-gutters">
+                    <!-- Opportunity Name -->
+                    <div class="slds-col slds-size_1-of-1">
+                        <lightning-input 
+                            label="Opportunity Name" 
+                            value={opportunityName}
+                            onchange={handleOpportunityNameChange}
+                            required
+                            disabled={isFormDisabled}
+                            placeholder="Enter opportunity name"
+                            class="slds-m-bottom_medium">
+                        </lightning-input>
+                    </div>
+
+                    <!-- Amount -->
+                    <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-2">
+                        <lightning-input 
+                            label="Amount" 
+                            type="number"
+                            formatter="currency"
+                            value={amount}
+                            onchange={handleAmountChange}
+                            required
+                            disabled={isFormDisabled}
+                            placeholder="0.00"
+                            min="0.01"
+                            step="0.01"
+                            class="slds-m-bottom_medium">
+                        </lightning-input>
+                    </div>
+
+                    <!-- Stage -->
+                    <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-2">
+                        <lightning-combobox
+                            label="Stage"
+                            value={selectedStage}
+                            placeholder="Select Stage"
+                            options={stageOptions}
+                            onchange={handleStageChange}
+                            disabled={isFormDisabled}
+                            class="slds-m-bottom_medium">
+                        </lightning-combobox>
+                    </div>
+
+                    <!-- Account Search -->
+                    <div class="slds-col slds-size_1-of-1">
+                        <label class="slds-form-element__label slds-text-body_small">Account (Optional)</label>
+                        <div class="slds-form-element__control slds-dropdown-trigger slds-dropdown-trigger_click">
+                            <div class="slds-combobox slds-combobox_container">
+                                <div class="slds-combobox__form-element slds-input-has-icon slds-input-has-icon_right">
+                                    <lightning-input
+                                        placeholder="Search accounts..."
+                                        value={accountSearchTerm}
+                                        onchange={handleAccountSearch}
+                                        disabled={isFormDisabled}
+                                        class="account-search">
+                                    </lightning-input>
+                                    
+                                    <!-- Clear selection button -->
+                                    <template if:true={hasAccountSelected}>
+                                        <lightning-button-icon
+                                            icon-name="utility:clear"
+                                            variant="bare"
+                                            onclick={clearAccountSelection}
+                                            alternative-text="Clear selection"
+                                            class="slds-input__icon slds-input__icon_right">
+                                        </lightning-button-icon>
+                                    </template>
+                                </div>
+                            </div>
+                            
+                            <!-- Account dropdown -->
+                            <template if:true={showAccountDropdown}>
+                                <div class="slds-dropdown slds-dropdown_length-5 slds-dropdown_fluid" role="listbox">
+                                    <ul class="slds-listbox slds-listbox_vertical" role="presentation">
+                                        <template for:each={accountOptions} for:item="account">
+                                            <li key={account.id} class="slds-listbox__item" role="presentation">
+                                                <div class="slds-media slds-listbox__option slds-listbox__option_entity" 
+                                                     role="option" 
+                                                     data-account-id={account.id}
+                                                     onclick={handleAccountSelect}>
+                                                    <span class="slds-media__figure slds-listbox__option-icon">
+                                                        <lightning-icon icon-name="standard:account" size="small"></lightning-icon>
+                                                    </span>
+                                                    <span class="slds-media__body">
+                                                        <span class="slds-listbox__option-text slds-listbox__option-text_entity">
+                                                            {account.name}
+                                                        </span>
+                                                        <template if:true={account.details}>
+                                                            <span class="slds-listbox__option-meta slds-listbox__option-meta_entity">
+                                                                {account.details}
+                                                            </span>
+                                                        </template>
+                                                    </span>
+                                                </div>
+                                            </li>
+                                        </template>
+                                    </ul>
+                                </div>
+                            </template>
+                        </div>
+                        
+                        <!-- Selected account display -->
+                        <template if:true={hasAccountSelected}>
+                            <div class="slds-m-top_x-small">
+                                <span class="slds-pill slds-pill_bare">
+                                    <lightning-icon icon-name="standard:account" size="x-small" class="slds-m-right_x-small"></lightning-icon>
+                                    Selected: {selectedAccountName}
+                                </span>
+                            </div>
+                        </template>
+                    </div>
+
+                    <!-- Description -->
+                    <div class="slds-col slds-size_1-of-1">
+                        <lightning-textarea 
+                            label="Description" 
+                            value={description}
+                            onchange={handleDescriptionChange}
+                            disabled={isFormDisabled}
+                            placeholder="Enter opportunity description"
+                            rows="4"
+                            class="slds-m-bottom_medium">
+                        </lightning-textarea>
+                    </div>
+                </div>
+
+                <!-- Action buttons -->
+                <div class="slds-m-top_large slds-text-align_center">
+                    <lightning-button 
+                        variant="brand" 
+                        label="Create Opportunity" 
+                        icon-name="utility:add"
+                        onclick={handleCreateOpportunity}
+                        disabled={isFormDisabled}
+                        class="create-button">
+                    </lightning-button>
+                </div>
+            </template>
+        </div>
+    </lightning-card>
+</template>

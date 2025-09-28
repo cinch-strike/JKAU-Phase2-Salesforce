@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Flow xmlns="http://soap.sforce.com/2006/04/metadata">
+    <apiVersion>64.0</apiVersion>
+    <areMetricsLoggedToDataCloud>false</areMetricsLoggedToDataCloud>
+    <environments>Default</environments>
+    <interviewLabel>Opportunity Contact Role: Role Changes {!$Flow.CurrentDateTime}</interviewLabel>
+    <label>Opportunity Contact Role: Role Changes</label>
+    <processMetadataValues>
+        <name>BuilderType</name>
+        <value>
+            <stringValue>LightningFlowBuilder</stringValue>
+        </value>
+    </processMetadataValues>
+    <processMetadataValues>
+        <name>CanvasMode</name>
+        <value>
+            <stringValue>AUTO_LAYOUT_CANVAS</stringValue>
+        </value>
+    </processMetadataValues>
+    <processMetadataValues>
+        <name>OriginBuilderType</name>
+        <value>
+            <stringValue>LightningFlowBuilder</stringValue>
+        </value>
+    </processMetadataValues>
+    <processType>AutoLaunchedFlow</processType>
+    <recordUpdates>
+        <name>Update_Opportunity_Client_Signatory_Role</name>
+        <label>Update Opportunity Client Signatory Role</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>Id</field>
+            <operator>EqualTo</operator>
+            <value>
+                <elementReference>$Record.OpportunityId</elementReference>
+            </value>
+        </filters>
+        <inputAssignments>
+            <field>Client_Signatory_Role_Cleaning__c</field>
+            <value>
+                <elementReference>$Record.Role</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>Client_Signatory_Role__c</field>
+            <value>
+                <elementReference>$Record.Role</elementReference>
+            </value>
+        </inputAssignments>
+        <object>Opportunity</object>
+    </recordUpdates>
+    <start>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <connector>
+            <targetReference>Update_Opportunity_Client_Signatory_Role</targetReference>
+        </connector>
+        <filterFormula>NOT(ISPICKVAL({!$Record.Role}, &apos;&apos;))
+&amp;&amp;
+{!$Record.ContactId} = {!$Record.Opportunity.Client_Signatory__c}
+&amp;&amp;
+(ISNEW() || ISCHANGED({!$Record.Role}))</filterFormula>
+        <object>OpportunityContactRole</object>
+        <recordTriggerType>CreateAndUpdate</recordTriggerType>
+        <triggerType>RecordAfterSave</triggerType>
+    </start>
+    <status>Draft</status>
+</Flow>

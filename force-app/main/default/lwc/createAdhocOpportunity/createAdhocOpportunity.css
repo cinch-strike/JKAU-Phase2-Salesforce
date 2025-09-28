@@ -1,0 +1,228 @@
+/* FSL Opportunity Creator - Mobile-first CSS */
+
+/* Container styles */
+.slds-card {
+    border-radius: 8px;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    max-width: 100%;
+}
+
+/* Form element spacing */
+.slds-form-element {
+    margin-bottom: 1rem;
+}
+
+/* Responsive grid adjustments */
+.slds-grid {
+    margin: 0 -0.5rem;
+}
+
+.slds-col {
+    padding: 0 0.5rem;
+}
+
+/* Touch-friendly button sizing */
+lightning-button,
+.create-button {
+    --sds-c-button-sizing-border: 1px;
+    min-height: 48px; /* Larger touch target for mobile */
+    min-width: 120px;
+    font-size: 1rem;
+}
+
+/* Button group spacing */
+lightning-button-group {
+    display: flex;
+    gap: 0.5rem;
+    justify-content: center;
+    flex-wrap: wrap;
+}
+
+/* Account search dropdown styling */
+.slds-dropdown {
+    position: absolute;
+    z-index: 1000;
+    background: white;
+    border: 1px solid #d8dde6;
+    border-radius: 4px;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    max-height: 200px;
+    overflow-y: auto;
+}
+
+.slds-listbox__option {
+    cursor: pointer;
+    padding: 0.5rem;
+    border-bottom: 1px solid #f3f3f3;
+}
+
+.slds-listbox__option:hover {
+    background-color: #f3f3f3;
+}
+
+.slds-listbox__option:last-child {
+    border-bottom: none;
+}
+
+/* Account search input container */
+.slds-combobox_container {
+    position: relative;
+}
+
+.account-search {
+    width: 100%;
+}
+
+/* Selected account pill */
+.slds-pill {
+    display: inline-flex;
+    align-items: center;
+    background-color: #f3f3f3;
+    border: 1px solid #d8dde6;
+    border-radius: 16px;
+    padding: 0.25rem 0.5rem;
+    font-size: 0.875rem;
+}
+
+/* Loading state improvements */
+lightning-spinner {
+    position: relative;
+    z-index: 1000;
+}
+
+/* Notification styling */
+.slds-notify {
+    margin-bottom: 1rem;
+    border-radius: 4px;
+    padding: 1rem;
+}
+
+/* Success state styling */
+.slds-theme_success {
+    background-color: #04844b;
+    color: white;
+}
+
+.slds-theme_success lightning-icon {
+    color: white;
+}
+
+/* Form validation states */
+lightning-input[data-invalid="true"],
+lightning-textarea[data-invalid="true"],
+lightning-combobox[data-invalid="true"] {
+    --sds-c-input-color-border: #c23934;
+    --sds-c-input-color-border-focus: #c23934;
+}
+
+/* Mobile optimizations */
+@media (max-width: 768px) {
+    .slds-p-around_medium {
+        padding: 1rem;
+    }
+    
+    .slds-gutters .slds-col {
+        padding: 0.25rem;
+    }
+    
+    /* Stack form elements vertically on mobile */
+    .slds-medium-size_1-of-2 {
+        flex: 0 0 100%;
+        max-width: 100%;
+    }
+    
+    /* Full-width buttons on mobile */
+    lightning-button-group {
+        flex-direction: column;
+        width: 100%;
+    }
+    
+    lightning-button {
+        width: 100%;
+        margin-bottom: 0.5rem;
+    }
+    
+    /* Adjust dropdown for mobile */
+    .slds-dropdown {
+        max-height: 150px;
+        font-size: 0.875rem;
+    }
+    
+    /* Larger touch targets for list items */
+    .slds-listbox__option {
+        padding: 0.75rem;
+        min-height: 48px;
+        display: flex;
+        align-items: center;
+    }
+}
+
+/* Tablet and larger adjustments */
+@media (min-width: 769px) {
+    .slds-medium-size_1-of-2 {
+        flex: 0 0 50%;
+        max-width: 50%;
+    }
+    
+    /* Horizontal button layout on larger screens */
+    lightning-button-group {
+        flex-direction: row;
+        justify-content: center;
+    }
+    
+    lightning-button {
+        width: auto;
+        margin-bottom: 0;
+    }
+}
+
+/* Focus states for accessibility */
+lightning-input:focus-within,
+lightning-textarea:focus-within,
+lightning-combobox:focus-within {
+    outline: 2px solid #1b96ff;
+    outline-offset: -2px;
+}
+
+/* High contrast mode support */
+@media (prefers-contrast: high) {
+    .slds-card {
+        border: 2px solid var(--slds-c-card-color-border);
+    }
+    
+    .slds-dropdown {
+        border: 2px solid #000;
+    }
+    
+    .slds-listbox__option:hover {
+        background-color: #000;
+        color: #fff;
+    }
+}
+
+/* Dark mode support */
+@media (prefers-color-scheme: dark) {
+    .slds-card {
+        background-color: var(--slds-c-card-color-background, #1b1b1b);
+        color: var(--slds-c-card-text-color, #ffffff);
+    }
+    
+    .slds-dropdown {
+        background-color: #2b2b2b;
+        border-color: #4a4a4a;
+        color: #ffffff;
+    }
+    
+    .slds-listbox__option:hover {
+        background-color: #4a4a4a;
+    }
+}
+
+/* Reduced motion support */
+@media (prefers-reduced-motion: reduce) {
+    * {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+    }
+}
